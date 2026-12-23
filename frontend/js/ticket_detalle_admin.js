@@ -14,9 +14,12 @@ function volverDashboard() {
     window.location.href = "dashboard_admin.html";
 }
 
+// Admin asignado al ticket, para preseleccionarlo en la lista
+let adminActualId = null;
+
 // ------------------------ CARGAR INFO DEL TICKET ------------------------
 async function cargarTicket() {
-    const res = await fetch(`${API}/${ticketId}`, {
+    const res = await fetchConSesion(`${API}/${ticketId}`, {
         headers: { "Authorization": "Bearer " + token }
     });
 
@@ -26,10 +29,13 @@ async function cargarTicket() {
     document.getElementById("tTitulo").textContent = t.titulo;
     document.getElementById("tDescripcion").textContent = t.descripcion;
     document.getElementById("tEstado").textContent = t.estado;
-    document.getElementById("tGestor").textContent = t.gestor ? t.gestor.nombre : "Sin asignar";
-    document.getElementById("tAdmin").textContent = t.admin ? t.admin.nombre : "—";
+    document.getElementById("tGestor").textContent = t.gestor ? t.gestor.name : "—";
+    document.getElementById("tAdmin").textContent = t.admin ? t.admin.name : "Sin asignar";
 
     document.getElementById("nuevoEstado").value = t.estado;
+
+    adminActualId = t.admin_id;
+    document.getElementById("listaAdmins").value = adminActualId ?? "";
 }
 
 cargarTicket();
@@ -39,7 +45,7 @@ document.getElementById("btnCambiarEstado").addEventListener("click", async () =
     const estado = document.getElementById("nuevoEstado").value;
     const msg = document.getElementById("msgEstado");
 
-    const res = await fetch(`${API}/${ticketId}/estado`, {
+    const res = await fetchConSesion(`${API}/${ticketId}/estado`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -61,43 +67,58 @@ document.getElementById("btnCambiarEstado").addEventListener("click", async () =
     cargarActividades();
 });
 
-// ------------------------ LISTAR GESTORES ------------------------
-async function cargarGestores() {
-    const res = await fetch("http://127.0.0.1:8000/usuarios/gestores");
-
-    const gestores = await res.json();
-
-    const sel = document.getElementById("listaGestores");
-    sel.innerHTML = "";
-
-    gestores.forEach(g => {
-        sel.innerHTML += `<option value="${g.id}">${g.name}</option>`;
+// ------------------------ LISTAR ADMINISTRADORES ------------------------
+async function cargarAdmins() {
+    const res = await fetchConSesion("http://127.0.0.1:8000/usuarios/all", {
+        headers: { "Authorization": "Bearer " + token }
     });
+
+    if (!res.ok) {
+        const msg = document.getElementById("msgAdmin");
+        msg.textContent = "Error al cargar administradores";
+        msg.style.color = "red";
+        return;
+    }
+
+    const usuarios = await res.json();
+    const sel = document.getElementById("listaAdmins");
+
+    usuarios
+        .filter(u => u.role === "admin")
+        .forEach(u => sel.add(new Option(u.name, u.id)));
+
+    sel.value = adminActualId ?? "";
 }
 
-cargarGestores();
+cargarAdmins();
 
-// ------------------------ ASIGNAR GESTOR ------------------------
-document.getElementById("btnAsignarGestor").addEventListener("click", async () => {
-    const gestorId = document.getElementById("listaGestores").value;
-    const msg = document.getElementById("msgGestor");
+// ------------------------ ASIGNAR ADMINISTRADOR ------------------------
+document.getElementById("btnAsignarAdmin").addEventListener("click", async () => {
+    const adminId = document.getElementById("listaAdmins").value;
+    const msg = document.getElementById("msgAdmin");
 
-    const res = await fetch(`${API}/${ticketId}/assign`, {
+    if (!adminId) {
+        msg.textContent = "Selecciona un administrador";
+        msg.style.color = "red";
+        return;
+    }
+
+    const res = await fetchConSesion(`${API}/${ticketId}/assign`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
             "Authorization": "Bearer " + token
         },
-        body: JSON.stringify({ gestor_id: gestorId })
+        body: JSON.stringify({ admin_id: Number(adminId) })
     });
 
     if (!res.ok) {
-        msg.textContent = "Error al asignar gestor";
+        msg.textContent = "Error al asignar administrador";
         msg.style.color = "red";
         return;
     }
 
-    msg.textContent = "Gestor asignado correctamente";
+    msg.textContent = "Administrador asignado correctamente";
     msg.style.color = "green";
 
     cargarTicket();
@@ -106,7 +127,7 @@ document.getElementById("btnAsignarGestor").addEventListener("click", async () =
 
 // ------------------------ HISTORIAL / ACTIVIDADES ------------------------
 async function cargarActividades() {
-    const res = await fetch(`${API}/${ticketId}/actividades`, {
+    const res = await fetchConSesion(`${API}/${ticketId}/actividades`, {
         headers: { "Authorization": "Bearer " + token }
     });
 
@@ -116,13 +137,16 @@ async function cargarActividades() {
     ul.innerHTML = "";
 
     actividades.forEach(a => {
-        ul.innerHTML += `
-            <li>
-                <b>${a.user_id}</b> - ${a.mensaje}
-                <br>
-                <small>${a.created_at}</small>
-            </li>
-        `;
+        // textContent evita que el mensaje se interprete como HTML
+        const li = document.createElement("li");
+        const autor = document.createElement("b");
+        const fecha = document.createElement("small");
+
+        autor.textContent = a.usuario ? a.usuario.name : `Usuario ${a.user_id}`;
+        fecha.textContent = a.created_at;
+
+        li.append(autor, ` - ${a.mensaje}`, document.createElement("br"), fecha);
+        ul.appendChild(li);
     });
 }
 
@@ -139,7 +163,7 @@ document.getElementById("btnComentar").addEventListener("click", async () => {
         return;
     }
 
-    const res = await fetch(`${API}/${ticketId}/comentarios`, {
+    const res = await fetchConSesion(`${API}/${ticketId}/comentarios`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

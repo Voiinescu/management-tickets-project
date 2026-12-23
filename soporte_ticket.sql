@@ -62,17 +62,12 @@ CREATE TABLE ticket_actividad (
 -- ============================================
 -- INSERTS DE PRUEBA
 -- ============================================
--- Usuarios
+-- Usuarios (solo para desarrollo local; contraseña de los tres: password123)
 INSERT INTO users (name, email, password, role, created_at)
 VALUES
-('Juan Gestor', 'gestor1@example.com', 'password123', 'gestor', NOW()),
-('Ana Gestor', 'gestor2@example.com', 'password123', 'gestor', NOW()),
-('Carlos Admin', 'admin1@example.com', 'password123', 'admin', NOW());
--- Tokens (simulados)
-INSERT INTO auth_tokens (user_id, token, created_at)
-VALUES
-(1, 'token_gestor_1_abc123', NOW()),
-(3, 'token_admin_1_xyz789', NOW());
+('Juan Gestor', 'gestor1@example.com', '$2y$12$ohqhBLrq8pVAGOcPTPtBoeye7kFInZI8wk3w.BLGe9WPeu1YIfmee', 'gestor', NOW()),
+('Ana Gestor', 'gestor2@example.com', '$2y$12$wE0klIEz0DHgplqRU3FXw.jyOwDPZqDTrcXe691oFKLhePohrF8au', 'gestor', NOW()),
+('Carlos Admin', 'admin1@example.com', '$2y$12$nvEBtEsXsWBX35u5J4VDV.WZdcWA8Pb1XeswIxTt0lW/K33fHYvP2', 'admin', NOW());
 -- Tickets
 INSERT INTO tickets (titulo, descripcion, estado, gestor_id, admin_id,
 created_at)

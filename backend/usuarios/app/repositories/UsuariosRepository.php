@@ -2,6 +2,8 @@
 namespace App\Repositories;
 
 use App\Controllers\UsuariosController;
+use App\Models\Usuario;
+use Illuminate\Database\QueryException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -101,6 +103,10 @@ class UsuariosRepository
             return $response->withStatus(403)->withHeader("Content-Type", "application/json");
         }
         $data = $request->getParsedBody();
+        if (isset($data['role']) && !in_array($data['role'], Usuario::ROLES, true)) {
+            $response->getBody()->write(json_encode(['error' => 'Rol no válido.']));
+            return $response->withStatus(400)->withHeader("Content-Type", "application/json");
+        }
         $controller = new UsuariosController();
         $updated = $controller->actualizarUsuario($id, $data);
         if (!$updated) {
@@ -121,7 +127,18 @@ class UsuariosRepository
             return $response->withStatus(403)->withHeader("Content-Type", "application/json");
         }
         $controller = new UsuariosController();
-        $deleted = $controller->eliminarUsuario($id);
+        try {
+            $deleted = $controller->eliminarUsuario($id);
+        } catch (QueryException $e) {
+            // 23000: la BD impide borrar usuarios con tickets o comentarios (clave foránea)
+            if ((string) $e->getCode() !== '23000') {
+                throw $e;
+            }
+            $response->getBody()->write(json_encode([
+                'error' => 'No se puede eliminar: el usuario tiene tickets o comentarios asociados.'
+            ]));
+            return $response->withStatus(409)->withHeader("Content-Type", "application/json");
+        }
         if (!$deleted) {
             $response->getBody()->write(json_encode(['error' => 'Usuario no encontrado']));
             return $response->withStatus(404)->withHeader("Content-Type", "application/json");

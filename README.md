@@ -14,9 +14,10 @@ El sistema implementa autenticación basada en tokens, validación de sesiones y
 # Funcionalidades principales
 # Gestión de usuarios
 
-- ✅ Registro e inicio de sesión con generación de token.
+- ✅ Inicio de sesión con generación de token (caduca a las 8 horas).
+- ✅ Registro de cuentas reservado a administradores.
 - ✅ Roles: gestor y administrador.
-- ✅ Administración de usuarios: listar, editar, cambiar rol y desactivar.
+- ✅ Administración de usuarios: listar, editar, cambiar rol y eliminar.
 
 # Manejo de sesiones
 
@@ -40,7 +41,7 @@ El sistema implementa autenticación basada en tokens, validación de sesiones y
 
 # Tecnologías utilizadas
 - ✅ Backend
-- ✅ PHP 8+
+- ✅ PHP 8.4.1+
 - ✅ Slim Framework
 - ✅ Eloquent ORM
 - ✅ MySQL / MariaDB
@@ -52,4 +53,6 @@ El sistema implementa autenticación basada en tokens, validación de sesiones y
 
 # Base de datos
 
-Importa el archivo `soporte_tickets.sql` en tu servidor MySQL.
+Importa el archivo `soporte_ticket.sql` en tu servidor MySQL.
+
+Incluye usuarios de prueba (`admin1@example.com`, `gestor1@example.com` y `gestor2@example.com`, contraseña `password123`) pensados solo para desarrollo local. Cámbialos o elimínalos antes de publicar la aplicación.

@@ -82,6 +82,16 @@ ul li {
     margin-top: 10px;
     font-size: 14px;
 }
+.actividades {
+    list-style: none;
+    padding: 0;
+}
+.actividades li {
+    background: #eeeeee;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-left: 4px solid #004080;
+}
 .comentario {
     margin-top: 20px;
         grid-template-columns: 10fr;

@@ -10,6 +10,9 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class AuthMiddleware implements MiddlewareInterface
 {
+    // Tiempo máximo de una sesión desde el login
+    private const DURACION_SESION = '8 hours';
+
     public function process(Request $request, RequestHandlerInterface $handler): Response
     {
         // Leer el encabezado Authorization
@@ -28,6 +31,15 @@ class AuthMiddleware implements MiddlewareInterface
         if (!$tokenData) {
             $response = new \Slim\Psr7\Response();
             $response->getBody()->write(json_encode(['error' => 'Token inválido']));
+            return $response->withStatus(401)
+                            ->withHeader('Content-Type', 'application/json');
+        }
+        // Rechazar y borrar los tokens caducados
+        $limite = new \DateTime('-' . self::DURACION_SESION);
+        if (!$tokenData->created_at || $tokenData->created_at < $limite) {
+            $tokenData->delete();
+            $response = new \Slim\Psr7\Response();
+            $response->getBody()->write(json_encode(['error' => 'Sesión caducada']));
             return $response->withStatus(401)
                             ->withHeader('Content-Type', 'application/json');
         }

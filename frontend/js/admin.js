@@ -11,16 +11,31 @@ if (!token || role !== "admin") {
 document.getElementById("adminNombre").textContent = nombre;
 
 // -------------------- LOGOUT -------------------
-document.getElementById("logoutBtn").addEventListener("click", () => {
-    localStorage.clear();
-    window.location.href = "login.html";
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try {
+        // Eliminar el token de la BD
+        const res = await fetch("http://127.0.0.1:8000/usuarios/logout", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + token }
+        });
+
+        if (!res.ok) {
+            console.error("Error al cerrar sesión:", res.status);
+        }
+    } catch (error) {
+        console.error("Error de red:", error);
+    } finally {
+        // Siempre cerrar la sesión local, aunque falle la petición
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
 });
 
 // -------------------- CARGAR TICKETS -------------------
 let tickets = [];
 
 async function cargarTickets() {
-    const res = await fetch(`${API}/all`, {
+    const res = await fetchConSesion(`${API}/all`, {
         headers: { "Authorization": "Bearer " + token }
     });
 
@@ -42,10 +57,10 @@ function mostrarTabla(lista) {
         tbody.innerHTML += `
             <tr>
                 <td>${t.id}</td>
-                <td>${t.titulo}</td>
-                <td>${t.estado}</td>
-                <td>${t.gestor ? t.gestor.name : "—"}</td>
-                <td>${t.admin ? t.admin.name : "—"}</td>
+                <td>${escaparHtml(t.titulo)}</td>
+                <td>${escaparHtml(t.estado)}</td>
+                <td>${t.gestor ? escaparHtml(t.gestor.name) : "—"}</td>
+                <td>${t.admin ? escaparHtml(t.admin.name) : "—"}</td>
                 <td><button onclick="verTicket(${t.id})" class="btnConsultar">Consultar</button></td>
             </tr>
         `;
@@ -61,7 +76,7 @@ document.getElementById("search").addEventListener("input", function () {
     const filtrados = tickets.filter(t =>
         t.titulo.toLowerCase().includes(texto) ||
         t.id.toString().includes(texto) ||
-        (t.gestor?.nombre?.toLowerCase() || "").includes(texto)
+        (t.gestor?.name?.toLowerCase() || "").includes(texto)
     );
 
     mostrarTabla(filtrados);

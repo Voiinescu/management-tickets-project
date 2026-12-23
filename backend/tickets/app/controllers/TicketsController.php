@@ -39,7 +39,8 @@ class TicketsController
     }
     public function verTicket($id)
     {
-        return Ticket::with(['actividades', 'gestor', 'admin'])->find($id);
+        // Del autor de cada actividad solo se envían id y nombre
+        return Ticket::with(['actividades.usuario:id,name', 'gestor', 'admin'])->find($id);
     }
     public function asignarTicket($ticketId, $adminId, $adminQueAsigna)
     {

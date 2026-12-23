@@ -22,6 +22,10 @@ class UsuariosController
             return ['error' => 'Todos los campos son obligatorios.', 'status' => 400];
         }
 
+        if (!in_array($data['role'], Usuario::ROLES, true)) {
+            return ['error' => 'Rol no válido.', 'status' => 400];
+        }
+
         // Validar existencia de email
         if (Usuario::where('email', $data['email'])->exists()) {
             return ['error' => 'El email ya está registrado.', 'status' => 409];
@@ -42,20 +46,9 @@ class UsuariosController
         }
         // Buscar usuario por email
         $user = Usuario::where('email', $data['email'])->first();
-        if (!$user) {
-            return ['error' => 'El email no está registrado.', 'status' => 404];
-        }
-        // Verificar contraseña (detectando si está hasheada o es texto plano)
-        // Caso 1: contraseña hasheada 
-        if (str_starts_with($user->password, '$2y$')) {
-            if (!password_verify($data['password'], $user->password)) {
-                return ['error' => 'Contraseña incorrecta.', 'status' => 401];
-            }
-        } else {
-            // Caso 2: contraseña en texto plano (como viene en la BD del PDF)
-            if ($data['password'] !== $user->password) {
-                return ['error' => 'Contraseña incorrecta.', 'status' => 401];
-            }
+        // Mismo mensaje en ambos casos para no revelar qué correos existen
+        if (!$user || !$this->passwordCorrecta($user, (string) $data['password'])) {
+            return ['error' => 'Correo o contraseña incorrectos.', 'status' => 401];
         }
         // Generar token aleatorio
         $token = bin2hex(random_bytes(32)); // 64 caracteres
@@ -75,6 +68,20 @@ class UsuariosController
             ],
             'status' => 200
         ];
+    }
+    private function passwordCorrecta($user, $password)
+    {
+        if (str_starts_with($user->password, '$2y$')) {
+            return password_verify($password, $user->password);
+        }
+
+        // Contraseña antigua en texto plano: si coincide, se guarda cifrada
+        if (!hash_equals($user->password, $password)) {
+            return false;
+        }
+        $user->password = password_hash($password, PASSWORD_DEFAULT);
+        $user->save();
+        return true;
     }
     public function getProfile($user)
     {

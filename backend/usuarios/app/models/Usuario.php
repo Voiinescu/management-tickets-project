@@ -9,5 +9,10 @@ class Usuario extends Model
 
     protected $fillable = ['name', 'email', 'password', 'role'];
 
+    // Nunca enviar la contraseña en las respuestas JSON
+    protected $hidden = ['password'];
+
+    public const ROLES = ['gestor', 'admin'];
+
     public $timestamps = true;
 }

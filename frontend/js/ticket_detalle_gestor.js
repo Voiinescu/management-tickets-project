@@ -15,7 +15,7 @@ document.getElementById("ticketId").textContent = ticketId;
 
 // ------------------------ Cargar información del ticket ------------------------
 async function cargarTicket() {
-    const res = await fetch(`${API}/${ticketId}`, {
+    const res = await fetchConSesion(`${API}/${ticketId}`, {
         headers: { "Authorization": "Bearer " + token }
     });
 
@@ -30,7 +30,28 @@ async function cargarTicket() {
     document.getElementById("descripcion").textContent = t.descripcion;
     document.getElementById("estado").textContent = t.estado;
     document.getElementById("adminAsignado").textContent =
-        t.admin ? t.admin.nombre : "Sin asignar";
+        t.admin ? t.admin.name : "Sin asignar";
+
+    mostrarActividades(t.actividades);
+}
+
+// ------------------------ Mostrar historial ------------------------
+function mostrarActividades(actividades) {
+    const ul = document.getElementById("listaActividades");
+    ul.innerHTML = "";
+
+    actividades.forEach(a => {
+        // textContent evita que el mensaje se interprete como HTML
+        const li = document.createElement("li");
+        const autor = document.createElement("b");
+        const fecha = document.createElement("small");
+
+        autor.textContent = a.usuario ? a.usuario.name : `Usuario ${a.user_id}`;
+        fecha.textContent = a.created_at;
+
+        li.append(autor, ` - ${a.mensaje}`, document.createElement("br"), fecha);
+        ul.appendChild(li);
+    });
 }
 
 cargarTicket();
@@ -43,7 +64,7 @@ document.getElementById("comentarioForm").addEventListener("submit", async (e) =
     const mensaje = document.getElementById("mensaje").value.trim();
     const msg = document.getElementById("comentarioMsg");
 
-    const res = await fetch(`${API}/${ticketId}/comentarios`, {
+    const res = await fetchConSesion(`${API}/${ticketId}/comentarios`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -63,5 +84,5 @@ document.getElementById("comentarioForm").addEventListener("submit", async (e) =
 
     document.getElementById("comentarioForm").reset();
 
-    cargarActividades();
+    cargarTicket(); // refresca también el historial
 });

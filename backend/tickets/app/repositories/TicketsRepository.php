@@ -201,7 +201,8 @@ class TicketsRepository
         }
 
         // Obtener actividades con usuario
-        $actividades = TicketActividad::where('ticket_id', $ticketId)
+        $actividades = TicketActividad::with('usuario:id,name')
+            ->where('ticket_id', $ticketId)
             ->orderBy('created_at', 'ASC')
             ->get();
 
@@ -261,6 +262,14 @@ class TicketsRepository
         if (!$ticket) {
             $response->getBody()->write(json_encode(['error' => 'Ticket no encontrado']));
             return $response->withStatus(404);
+        }
+
+        // Si es gestor, solo puede registrar actividad en SUS PROPIOS TICKETS
+        if ($user->role === 'gestor' && $ticket->gestor_id !== $user->id) {
+            $response->getBody()->write(json_encode([
+                'error' => 'No puedes registrar actividad en tickets que no has creado'
+            ]));
+            return $response->withStatus(403);
         }
 
         $actividad = TicketActividad::create([

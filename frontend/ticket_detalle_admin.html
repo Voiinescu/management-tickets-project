@@ -25,7 +25,7 @@
             <p id="tDescripcion" class="descripcion"></p>
 
             <p><b>Estado actual:</b> <span id="tEstado"></span></p>
-            <p><b>Gestor asignado:</b> <span id="tGestor"></span></p>
+            <p><b>Gestor (creador):</b> <span id="tGestor"></span></p>
             <p><b>Administrador responsable:</b> <span id="tAdmin"></span></p>
         </div>
 
@@ -44,14 +44,14 @@
             <p id="msgEstado" class="msg"></p>
         </div>
 
-        <!-- ASIGNAR GESTOR -->
+        <!-- ASIGNAR ADMINISTRADOR -->
         <div class="card">
-            <h3>Asignar gestor</h3>
+            <h3>Asignar administrador</h3>
 
-            <select id="listaGestores"></select>
-            <button id="btnAsignarGestor">Asignar</button>
+            <select id="listaAdmins"></select>
+            <button id="btnAsignarAdmin">Asignar</button>
 
-            <p id="msgGestor" class="msg"></p>
+            <p id="msgAdmin" class="msg"></p>
         </div>
 
         <!-- ACTIVIDADES -->
@@ -73,6 +73,7 @@
 
     </section>
 
+    <script src="js/util.js"></script>
     <script src="js/ticket_detalle_admin.js"></script>
 </body>
 </html>

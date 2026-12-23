@@ -1,3 +1,7 @@
+# Haz login (más abajo) y pega aquí el token de cada respuesta. Caducan a las 8 horas.
+@token_gestor = PEGA_AQUI_EL_TOKEN
+@token_admin = PEGA_AQUI_EL_TOKEN
+
 
 #php -S 127.0.0.1:5500 (levantar el front)
 #http://127.0.0.1:5500/index.html
@@ -15,8 +19,9 @@ GET http://127.0.0.1:8000
 ### Consultar todos los usuarios
 GET http://127.0.0.1:8000/usuarios/all
 
-### Registrar un nuevo usuario
+### Registrar un nuevo usuario (solo admin)
 POST http://127.0.0.1:8000/usuarios/register
+Authorization: Bearer {{token_admin}}
 Content-Type: application/json
 
 {
@@ -35,7 +40,7 @@ Content-Type: application/json
 }
 ### Consultar todos los usuarios con token
 GET http://127.0.0.1:8000/usuarios/all
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 
 ### Login admin
 POST http://127.0.0.1:8000/usuarios/login
@@ -47,28 +52,28 @@ Content-Type: application/json
 }
 ### Consultar todos los usuarios con token de admin
 GET http://127.0.0.1:8000/usuarios/all
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 ### Consultar con token de gestor (no deja)
 GET http://127.0.0.1:8000/usuarios/all
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 
 ### Consultar mi perfil
 GET http://127.0.0.1:8000/usuarios/profile
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 ###Consultar usuario por id con token admin
 GET http://127.0.0.1:8000/usuarios/4
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 ###Consultar usuario con token gestor (Solo muestra el propio)
 GET http://127.0.0.1:8000/usuarios/3
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 
 ### Actualizar usuario por id
 PUT http://127.0.0.1:8000/usuarios/4
 Content-Type: application/json
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 {
     "name": "Jhoel Olmos"
@@ -77,7 +82,7 @@ Authorization: Bearer token_admin_1_xyz789
 ###Actualizar usuario con token gestor (Solo deja el propio)
 PUT http://127.0.0.1:8000/usuarios/1
 Content-Type: application/json
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 
 {
     "name": "Juan gestor"
@@ -85,7 +90,7 @@ Authorization: Bearer token_gestor_1_abc123
 
 ###Elimiar al usuario por id
 DELETE http://127.0.0.1:8000/usuarios/4
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 ###Prueba de logout
 POST http://127.0.0.1:8000/usuarios/logout
@@ -93,27 +98,25 @@ Authorization: Bearer token
 
 ###validar token
 GET http://127.0.0.1:8000/usuarios/validate-token
-Authorization: Bearer TU_TOKEN
-# token_gestor_1_abc123
-# token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 #------------------------------TICKETS----------------------------------
 
 ###Test tickets (solo gestor)
 GET http://127.0.0.1:8001/tickets/mine
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 
 ###Consultar ticket admin
 GET http://127.0.0.1:8001/tickets/all
-Authorization: Bearer token_admin_1_xyz789  
+Authorization: Bearer {{token_admin}}  
 
 ###COnsultar actividades (el gestor solo puede ver las que él creó)
 GET http://127.0.0.1:8001/tickets/1
-Authorization: Bearer token_gestor_1_abc123  
+Authorization: Bearer {{token_gestor}}  
 
 ###Ticket asignado
 PUT http://127.0.0.1:8001/tickets/1/assign
-Authorization: Bearer token_admin_1_xyz789  
+Authorization: Bearer {{token_admin}}  
 Content-Type: application/json
 
 {
@@ -132,7 +135,7 @@ Content-Type: application/json
 
 ### Cambiar estado (del token creado antes)
 PUT http://127.0.0.1:8001/tickets/1/estado
-Authorization: Bearer token_admin_1_xyz789 
+Authorization: Bearer {{token_admin}} 
 Content-Type: application/json
 
 {
@@ -141,11 +144,11 @@ Content-Type: application/json
 
 ### Consultar actividades de un ticket
 http://127.0.0.1:8001/tickets/1/actividades
-Authorization: Bearer token_admin_1_xyz789 
+Authorization: Bearer {{token_admin}} 
 
 ### Agregar comentario a un ticket
 POST http://127.0.0.1:8001/tickets/1/comentarios
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 Content-Type: application/json
 
 {
@@ -154,7 +157,7 @@ Content-Type: application/json
 
 ### Asignar gestor a un ticket
 PUT http://127.0.0.1:8001/tickets/1/assign
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 Content-Type: application/json
 
 {
@@ -163,7 +166,7 @@ Content-Type: application/json
 
 ### Agregar actividad a un ticket
 POST http://127.0.0.1:8001/tickets/1/actividad
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 Content-Type: application/json
 
 {
@@ -172,7 +175,7 @@ Content-Type: application/json
 
 ### Agregar comentario a un ticket (gestor en su propio ticket)
 POST http://127.0.0.1:8001/tickets/1/comentarios
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 Content-Type: application/json
 
 {
@@ -180,18 +183,18 @@ Content-Type: application/json
 }
 ### Buscar tickets por estado, gestor o admin
 GET http://127.0.0.1:8001/tickets/search?estado=en_progreso
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 ###Buscar tickets por creador
 GET http://127.0.0.1:8001/tickets/search?gestor_id=3
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 ###Buscar tickets por admin asignado
 GET http://127.0.0.1:8001/tickets/search?admin_id=1
-Authorization: Bearer token_admin_1_xyz789
+Authorization: Bearer {{token_admin}}
 
 ###Buscar tickets por estado (gestor)
 GET http://127.0.0.1:8001/tickets/search?estado=abierto
-Authorization: Bearer token_gestor_1_abc123
+Authorization: Bearer {{token_gestor}}
 
 
 

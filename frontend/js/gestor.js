@@ -15,7 +15,7 @@ document.getElementById("gestorNombre").textContent = nombre;
 document.getElementById("logoutBtn").addEventListener("click", async () => {
     try {
         // Llamar al backend para eliminar el token de la BD
-        const res = await fetch("http://127.0.0.1:8000/logout", {
+        const res = await fetch("http://127.0.0.1:8000/usuarios/logout", {
             method: "POST",
             headers: {
                 "Authorization": "Bearer " + token,
@@ -42,7 +42,7 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 
 // ------------------- CARGAR MIS TICKETS --------------------
 async function cargarMisTickets() {
-    const res = await fetch(`${API}/mine`, {
+    const res = await fetchConSesion(`${API}/mine`, {
         headers: { "Authorization": "Bearer " + token }
     });
 
@@ -59,8 +59,8 @@ async function cargarMisTickets() {
         html += `
             <tr>
                 <td>${t.id}</td>
-                <td>${t.titulo}</td>
-                <td>${t.estado}</td>
+                <td>${escaparHtml(t.titulo)}</td>
+                <td>${escaparHtml(t.estado)}</td>
                 <td><button onclick="verTicket(${t.id})">Ver</button></td>
             </tr>
         `;
@@ -79,7 +79,7 @@ document.getElementById("crearTicketForm").addEventListener("submit", async (e) 
     const descripcion = document.getElementById("descripcion").value.trim();
     const msg = document.getElementById("crearMsg");
 
-    const res = await fetch(`${API}/create`, {
+    const res = await fetchConSesion(`${API}/create`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

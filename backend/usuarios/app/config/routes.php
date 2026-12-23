@@ -24,7 +24,11 @@ return function (App $app) {
             ->add(new RoleMiddleware(['admin']))
             ->add(new AuthMiddleware());
 
-        $group->post('/register', [UsuariosRepository::class, 'registrarUsuario']);
+        // Solo un admin puede crear cuentas (y elegir su rol)
+        $group->post('/register', [UsuariosRepository::class, 'registrarUsuario'])
+            ->add(new RoleMiddleware(['admin']))
+            ->add(new AuthMiddleware());
+
         $group->post('/login', [UsuariosRepository::class, 'login']);
 
         $group->get('/profile', [UsuariosRepository::class, 'miPerfil'])

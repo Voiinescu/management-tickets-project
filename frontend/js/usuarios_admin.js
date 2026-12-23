@@ -18,7 +18,7 @@ let usuarios = [];
 
 async function cargarUsuarios() {
     try {
-        const res = await fetch(`${API}/all`, {
+        const res = await fetchConSesion(`${API}/all`, {
             headers: { "Authorization": "Bearer " + token }
         });
 
@@ -37,17 +37,16 @@ function mostrarTabla(lista) {
     const tbody = document.getElementById("tablaUsuarios");
     tbody.innerHTML = "";
     if (lista.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6">No hay usuarios registrados</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5">No hay usuarios registrados</td></tr>`;
         return;
     }
     lista.forEach(u => {
         tbody.innerHTML += `
             <tr>
                 <td>${u.id}</td>
-                <td>${u.name}</td>
-                <td>${u.email}</td>
-                <td>${u.role}</td>
-                <td>${u.active ? "Activo" : "Inactivo"}</td>
+                <td>${escaparHtml(u.name)}</td>
+                <td>${escaparHtml(u.email)}</td>
+                <td>${escaparHtml(u.role)}</td>
                 <td>
                     <button onclick="abrirModalEditar(${u.id})" class="btnEditar"><img src="public/edit.svg" alt="editar"></button>
                     <button onclick="eliminarUsuario(${u.id})" class="btnDanger"><img src="public/delete.svg" alt="eliminar"></button>
@@ -118,7 +117,7 @@ document.getElementById("btnGuardarNuevo").addEventListener("click", async () =>
         return;
     }
 
-    const res = await fetch(`${API}/register`, {
+    const res = await fetchConSesion(`${API}/register`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -212,7 +211,7 @@ document.getElementById("btnGuardarEdicion").addEventListener("click", async () 
 
         console.log("Enviando:", body); // Debug
 
-        const res = await fetch(`${API}/${id}`, {
+        const res = await fetchConSesion(`${API}/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -257,7 +256,7 @@ async function eliminarUsuario(id) {
     try {
         console.log("Eliminando usuario ID:", id); // Debug
 
-        const res = await fetch(`${API}/${id}`, {
+        const res = await fetchConSesion(`${API}/${id}`, {
             method: "DELETE",
             headers: { "Authorization": "Bearer " + token }
         });
