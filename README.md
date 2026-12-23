@@ -21,7 +21,7 @@ El sistema implementa autenticación basada en tokens, validación de sesiones y
 
 # Manejo de sesiones
 
-- ✅ Token almacenado en localStorage o sessionStorage.
+- ✅ Token almacenado en localStorage.
 - ✅ Validación de token en todos los endpoints protegidos.
 - ✅ Cierre de sesión eliminando el token.
 
@@ -51,8 +51,74 @@ El sistema implementa autenticación basada en tokens, validación de sesiones y
 - ✅ JavaScript ES6+
 - ✅ Uso de fetch, promesas y almacenamiento local
 
-# Base de datos
+# Puesta en marcha
 
-Importa el archivo `soporte_ticket.sql` en tu servidor MySQL.
+## Requisitos
 
-Incluye usuarios de prueba (`admin1@example.com`, `gestor1@example.com` y `gestor2@example.com`, contraseña `password123`) pensados solo para desarrollo local. Cámbialos o elimínalos antes de publicar la aplicación.
+- PHP 8.4.1 o superior, con las extensiones `pdo_mysql` y `mbstring` activadas en `php.ini`.
+- [Composer](https://getcomposer.org/).
+- MySQL 8 (probado con 8.4). La aplicación se conecta a `127.0.0.1` con el usuario `root` sin contraseña; se cambia en `app/config/database.php` de cada servicio.
+
+## Instalación (solo la primera vez)
+
+Los comandos son para PowerShell y se ejecutan desde la carpeta raíz del proyecto. Si MySQL está en otra carpeta, ajusta la ruta.
+
+1. Instala las dependencias de los dos servicios:
+
+```powershell
+composer install -d backend/usuarios
+composer install -d backend/tickets
+```
+
+2. Con MySQL en marcha, crea la base de datos `soporte_tickets` con sus datos de prueba:
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -h 127.0.0.1 -u root --default-character-set=utf8mb4 -e "source soporte_ticket.sql"
+```
+
+## Arranque
+
+Cada comando se queda en ejecución, así que usa una terminal para cada uno. Para detenerlo, pulsa `Ctrl+C`.
+
+1. MySQL, si no lo tienes ya como servicio de Windows. Este ejemplo usa una configuración propia en `mysql-tickets`, dentro de tu carpeta de usuario ([cómo crearla](docs/desarrollo.md#mysql-sin-instalarlo-como-servicio)):
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe" --defaults-file="$HOME/mysql-tickets/my.ini" --console
+```
+
+2. API de usuarios:
+
+```powershell
+php -S 127.0.0.1:8000 -t backend/usuarios/public
+```
+
+3. API de tickets:
+
+```powershell
+php -S 127.0.0.1:8001 -t backend/tickets/public
+```
+
+4. Página web:
+
+```powershell
+php -S 127.0.0.1:5500 -t frontend
+```
+
+Abre <http://127.0.0.1:5500> y entra con uno de los usuarios de prueba. La contraseña de todos es `password123`:
+
+| Correo | Rol |
+|---|---|
+| `admin1@example.com` | Administrador |
+| `gestor1@example.com` | Gestor |
+| `gestor2@example.com` | Gestor |
+
+Estos usuarios son solo para desarrollo local. Cámbialos o elimínalos antes de publicar la aplicación.
+
+# Documentación
+
+| Documento | Para qué sirve |
+|---|---|
+| [Visión general](docs/vision-general.md) | Entender qué hace la aplicación, sin conocimientos técnicos |
+| [Arquitectura](docs/arquitectura.md) | Entender cómo está construida: capas, base de datos y seguridad |
+| [API](docs/api.md) | Consultar los endpoints, permisos y respuestas |
+| [Desarrollo](docs/desarrollo.md) | Modificar el proyecto, resolver problemas y conocer sus límites |
